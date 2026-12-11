@@ -4,20 +4,48 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>JSON-tehtävä</title>
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+        crossorigin="anonymous">
 </head>
 <body>
-  <main>
+  <nav class="navbar navbar-expand-md bg-dark" data-bs-theme="dark" aria-label="Päävalikko">
+    <div class="container">
+      <a class="navbar-brand" href="#alku">JSON-tehtävä</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+              data-bs-target="#paavalikko" aria-controls="paavalikko"
+              aria-expanded="false" aria-label="Näytä tai piilota valikko">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="paavalikko">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="./poke-haku.html">Poke-haku</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#sisalto-otsikko">Opintojakson sisältö</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#tekniikat-otsikko">Tekniikat</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4" id="alku">
     <h1 id="otsikko"></h1>
     <p id="kuvaus"></p>
-    <img id="kuva" alt="Digitekniikat-opintojakson kuva" width="320">
+    <img id="kuva" class="img-fluid" alt="Digitekniikat-opintojakson kuva" width="320">
 
     <h2 id="opintojakson-nimi"></h2>
     <p id="opintojakson-tiedot"></p>
 
-    <h3>Opintojakson sisältö</h3>
+    <h3 id="sisalto-otsikko">Opintojakson sisältö</h3>
     <ul id="sisalto"></ul>
 
-    <h3>Tekniikat</h3>
+    <h3 id="tekniikat-otsikko">Tekniikat</h3>
     <ul id="tekniikat"></ul>
 
     <p id="virhe" role="alert"></p>
@@ -70,5 +98,8 @@
       document.querySelector("#virhe").textContent = virhe.message;
     });
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+          crossorigin="anonymous"></script>
 </body>
 </html>

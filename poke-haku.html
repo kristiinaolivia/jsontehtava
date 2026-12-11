@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Poke-haku | JSON-tehtävä</title>
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+        crossorigin="anonymous">
+</head>
+<body>
+  <nav class="navbar navbar-expand-md bg-dark" data-bs-theme="dark" aria-label="Päävalikko">
+    <div class="container">
+      <a class="navbar-brand" href="./index.html#alku">JSON-tehtävä</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+              data-bs-target="#paavalikko" aria-controls="paavalikko"
+              aria-expanded="false" aria-label="Näytä tai piilota valikko">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="paavalikko">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link active" href="./poke-haku.html" aria-current="page">Poke-haku</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="./index.html#sisalto-otsikko">Opintojakson sisältö</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="./index.html#tekniikat-otsikko">Tekniikat</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <h1>Poke-haku</h1>
+    <form id="poke-haku" class="mb-3">
+      <label for="hakusana" class="form-label">Pokémonin nimi tai numero</label>
+      <div class="input-group">
+        <input id="hakusana" class="form-control" type="search" placeholder="Esim. Pikachu tai 25" required>
+        <button id="hakupainike" class="btn btn-primary" type="submit">Hae</button>
+      </div>
+    </form>
+
+    <p id="hakutila" role="status"></p>
+    <article id="hakutulos" class="card" hidden>
+      <div class="card-body">
+        <h2 id="pokemon-nimi" class="h4 card-title text-capitalize"></h2>
+        <img id="pokemon-kuva" class="img-fluid" width="160" height="160" alt="" hidden>
+        <p id="pokemon-tyypit" class="card-text"></p>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    const lomake = document.querySelector("#poke-haku");
+    const hakukentta = document.querySelector("#hakusana");
+    const hakupainike = document.querySelector("#hakupainike");
+    const hakutila = document.querySelector("#hakutila");
+    const hakutulos = document.querySelector("#hakutulos");
+    const pokemonNimi = document.querySelector("#pokemon-nimi");
+    const pokemonKuva = document.querySelector("#pokemon-kuva");
+    const pokemonTyypit = document.querySelector("#pokemon-tyypit");
+
+    lomake.addEventListener("submit", async (tapahtuma) => {
+      tapahtuma.preventDefault();
+      const hakusana = hakukentta.value.trim().toLowerCase();
+      hakutulos.hidden = true;
+
+      if (!/^[a-z0-9-]+$/.test(hakusana)) {
+        hakutila.textContent = "Anna Pokémonin nimi tai numero, esimerkiksi Pikachu tai 25.";
+        return;
+      }
+
+      hakupainike.disabled = true;
+      hakutila.textContent = "Haetaan Pokémonia…";
+
+      try {
+        const vastaus = await fetch(`https://pokeapi.co/api/v2/pokemon/${hakusana}/`);
+
+        if (vastaus.status === 404) {
+          hakutila.textContent = "Pokémonia ei löytynyt. Tarkista nimi tai numero.";
+          return;
+        }
+
+        if (!vastaus.ok) {
+          throw new Error(`PokeAPI vastasi tilakoodilla ${vastaus.status}.`);
+        }
+
+        const pokemon = await vastaus.json();
+        pokemonNimi.textContent = `${pokemon.name} (#${pokemon.id})`;
+        pokemonTyypit.textContent = `Tyypit: ${pokemon.types.map(({ type }) => type.name).join(", ")}`;
+        pokemonKuva.hidden = !pokemon.sprites.front_default;
+
+        if (pokemon.sprites.front_default) {
+          pokemonKuva.src = pokemon.sprites.front_default;
+        }
+
+        hakutulos.hidden = false;
+        hakutila.textContent = `Löytyi: ${pokemon.name}.`;
+      } catch {
+        hakutila.textContent = "Haku epäonnistui. Yritä hetken päästä uudelleen.";
+      } finally {
+        hakupainike.disabled = false;
+      }
+    });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+          crossorigin="anonymous"></script>
+</body>
+</html>

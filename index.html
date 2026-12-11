@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSON-tehtävä</title>
+</head>
+<body>
+  <main>
+    <h1 id="otsikko"></h1>
+    <p id="kuvaus"></p>
+    <img id="kuva" alt="Digitekniikat-opintojakson kuva" width="320">
+
+    <h2 id="opintojakson-nimi"></h2>
+    <p id="opintojakson-tiedot"></p>
+
+    <h3>Opintojakson sisältö</h3>
+    <ul id="sisalto"></ul>
+
+    <h3>Tekniikat</h3>
+    <ul id="tekniikat"></ul>
+
+    <p id="virhe" role="alert"></p>
+  </main>
+
+  <script>
+    async function naytaData() {
+      // Hae JSON-tiedosto samasta kansiosta kuin tämä sivu.
+      const vastaus = await fetch("./digi.json");
+
+      if (!vastaus.ok) {
+        throw new Error(`JSON-tiedoston haku epäonnistui (${vastaus.status}).`);
+      }
+
+      // Lue JSON JavaScript-objektiksi.
+      const data = await vastaus.json();
+
+      document.querySelector("#otsikko").textContent = data.otsikko;
+      document.querySelector("#kuvaus").textContent = data.kuvaus;
+      document.querySelector("#kuva").src = data.kuva;
+
+      const opintojakso = data.opintojakso;
+      document.querySelector("#opintojakson-nimi").textContent = opintojakso.nimi;
+      document.querySelector("#opintojakson-tiedot").textContent =
+        `${opintojakso.tunnus} · ${opintojakso.opintopisteet} op`;
+
+      // Luo jokaisesta sisältöaiheesta oma listakohta.
+      const sisaltolista = document.querySelector("#sisalto");
+
+      for (const aihe of opintojakso.sisalto) {
+        const listakohta = document.createElement("li");
+        listakohta.textContent = aihe;
+        sisaltolista.append(listakohta);
+      }
+
+      // Luo jokaisesta tekniikasta klikattava linkki.
+      const tekniikkalista = document.querySelector("#tekniikat");
+
+      for (const tekniikka of data.tekniikat) {
+        const listakohta = document.createElement("li");
+        const linkki = document.createElement("a");
+        linkki.textContent = tekniikka.aihe;
+        linkki.href = tekniikka.linkki;
+        listakohta.append(linkki);
+        tekniikkalista.append(listakohta);
+      }
+    }
+
+    naytaData().catch((virhe) => {
+      document.querySelector("#virhe").textContent = virhe.message;
+    });
+  </script>
+</body>
+</html>
